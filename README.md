@@ -86,7 +86,7 @@ python analysis/analyze_lockmatch.py
 python analysis/analyze_oracle_beat.py
 ```
 
-The benchmark CSVs and paper figures used for the arXiv version are included under `results/`.
+The benchmark CSVs and the current paper figures are included under `results/`. In arXiv v2, Figure 2 labels the Bandits bar as a green "↓ -3.7%"; the censored mean actually rises by 3.7% (see §5.2), and the figure in `results/` shows it correctly.
 
 ## Citation
 
