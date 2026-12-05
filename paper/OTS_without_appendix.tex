@@ -120,7 +120,7 @@ Once a target is locked, the attack commits for the remainder of the budget (\te
 
 \textbf{SimBA.} We use the DCT basis with $8\times8$ blocks, $\epsilon = 8/255$ in $L_\infty$, and a 10,000-iteration budget. In untargeted mode, SimBA reduces $P(y|x')$; upon lock-in, the criterion switches to increasing $P(t|x')$. The perturbation mechanism is unchanged.
 
-\textbf{Square Attack (CE loss).} We deliberately run Square Attack with cross-entropy loss rather than its default margin loss to isolate OTS's contribution: margin loss already provides implicit target tracking (Section~\ref{sec:drift}), which would confound OTS's effect. Budget is $N = 10{,}000$ iterations; the patch schedule depends on $N$, so all experiments use a fixed $N$ for comparability.
+\textbf{Square Attack (CE loss).} We deliberately run Square Attack with cross-entropy loss rather than its default margin loss to isolate OTS's contribution: margin loss already provides implicit target tracking (Section~\ref{sec:drift}), which would confound OTS's effect. Budget is $N = 10{,}000$ iterations; the patch schedule depends on $N$, so all modes within a comparison use the same $N$.
 
 \textbf{Bandits.} Bandits \citep{ilyas2019prior} estimates gradients with data-dependent priors, providing built-in directionality analogous to margin loss. We use the stability variant ($S = 15$), 5,000-iteration budget, $\epsilon = 8/255$.
 
@@ -131,11 +131,11 @@ Once a target is locked, the attack commits for the remainder of the budget (\te
 
 \textbf{Protocol.} Each (model, attack, image) triplet is evaluated in three modes: \textit{untargeted} (standard attack), \textit{targeted oracle} (target class chosen \textit{a posteriori} from the untargeted result, providing a trajectory-specific ceiling), and \textit{opportunistic} (OTS). The oracle is determined by running a probe untargeted attack with the same random seed; it is not globally optimal (a geometry-based target might yield shorter paths) but provides a reproducible reference for the perturbation path the attack would have followed.
 
-\textbf{Configuration.} Perturbation budget $\epsilon = 8/255$ ($L_\infty$). Iteration budget: 10,000 for SimBA and Square Attack and 5,000 for Bandits (main benchmark), and 15,000 (extended benchmark). Each iteration corresponds to one model query for Square Attack and Bandits. SimBA uses two queries per iteration (one per sign direction), averaging 1.4--1.5 effective queries per iteration after early rejection. All budgets and iteration counts reported in this paper refer to iterations, not raw queries. Stability thresholds: $S = 10$ (SimBA), $S = 8$ (Square Attack) on standard models; $S = 10$ for both on robust models.
+\textbf{Configuration.} Perturbation budget $\epsilon = 8/255$ ($L_\infty$). The standard five-model benchmark used 10,000 iterations for SimBA and Square Attack and 5,000 for Bandits. The extended ResNet-50 benchmark used 15,000 iterations for SimBA and Square Attack. Query cost per iteration differs by attack: SimBA uses two queries per iteration (one per sign direction), averaging 1.4--1.5 effective queries per iteration after early rejection, and Bandits uses two queries for its finite-difference estimate plus prediction checks. All budgets and iteration counts reported in this paper refer to iterations, not raw queries. Stability thresholds: $S = 10$ (SimBA), $S = 8$ (Square Attack) on standard models; $S = 10$ for both on robust models.
 
 \textbf{Images.} 100 images randomly sampled from ILSVRC2012 validation (seed 42). Each combination uses a single attack random seed (seed 0), yielding 4,500 runs on standard models. A separate multi-seed validation (5 seeds) confirms seed independence (Figure~10).
 
-\textbf{Metrics.} Primary: \textit{success rate} at equal query budgets. We also report \textit{success rate vs.\ query budget} (CDF curves) following \citet{ughi2021empirical}. Secondary: \textit{censored mean iterations} (failed runs are assigned the budget ceiling as cost, so the metric penalizes both slow convergence and outright failure) and \textit{paired mean iterations} (restricted to images where both modes succeed, isolating pure efficiency). Censoring biases \emph{against} OTS, making savings estimates conservative.
+\textbf{Metrics.} Primary: \textit{success rate} at equal iteration budgets within each attack. We also report \textit{success rate vs.\ iteration budget} (CDF curves) following \citet{ughi2021empirical}. Secondary: \textit{censored mean iterations} (failed runs are assigned the budget ceiling as cost, so the metric penalizes both slow convergence and outright failure) and \textit{paired mean iterations} (restricted to images where both modes succeed, isolating pure efficiency). Censoring biases \emph{against} OTS, making savings estimates conservative.
 
 % ============================================================================
 \section{Results on Standard Networks}\label{sec:results}
@@ -167,20 +167,20 @@ Table~\ref{tab:success-rates} reports success rates across 4,500 runs (pooled: S
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\textwidth]{../results/figures/standard/fig_cdf.pdf}
-\caption{Success rate vs.\ query budget (100-image benchmark, all 5 standard models pooled). SimBA and Square Attack (CE) show clear OTS benefit. Bandits (dotted) shows no separation, confirming that gradient estimation already provides directionality.}
+\caption{Success rate vs.\ iteration budget (100-image benchmark, all 5 standard models pooled). Bandits runs stop at 5,000 iterations; its dotted curves carry their final values forward. SimBA and Square Attack (CE) show clear OTS benefit. Bandits (dotted) shows no separation, confirming that gradient estimation already provides directionality.}
 \label{fig:cdf-pooled}
 \end{figure}
 
 \subsection{Iteration Efficiency}\label{sec:iteration-efficiency}
 
-All Wilcoxon tests are two-sided signed-rank tests with Bonferroni correction across models.
+All Wilcoxon tests are two-sided signed-rank tests with Bonferroni correction across the comparisons in each analysis.
 
-\textbf{Censored mean} (failed runs assigned their respective budget ceiling). SimBA: OTS reduces the censored mean by 4.8\% (5,426 $\to$ 5,164). Square Attack (CE): 29.5\% reduction (1,076 $\to$ 759), largely driven by converting failures to successes rather than faster convergence on already-successful runs. Bandits: slight increase of 3.7\% (3,255 $\to$ 3,374). SimBA and Square Attack show highly significant pooled Wilcoxon tests ($p < 10^{-9}$, Bonferroni-corrected). For Square Attack, per-model significance concentrates on ResNet-50 and ViT-B/16; easy models show floor effects ($<$100 iterations regardless of mode). For Bandits, no comparison reaches significance.
+\textbf{Censored mean} (failed runs assigned their respective budget ceiling). SimBA: OTS reduces the censored mean by 4.8\% (5,426 $\to$ 5,164). Square Attack (CE): 29.5\% reduction (1,076 $\to$ 759), largely driven by converting failures to successes rather than faster convergence on already-successful runs. Bandits: slight increase of 3.7\% (3,255 $\to$ 3,374). Among pairs where both modes succeeded, the pooled OTS--untargeted comparison was significant for SimBA (adjusted $p < 10^{-9}$). For Square Attack, the adjusted $p$ was 0.761 pooled and below 0.05 only on ResNet-50. For Bandits, no comparison reaches significance.
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=0.85\textwidth]{../results/figures/standard/fig_headline_bars.pdf}
-\caption{Censored mean iterations by attack mode (4,500 runs; failed runs assigned their budget ceiling: 10K for SimBA and Square Attack, 5K for Bandits). Error bars show 95\% $t$-based CI. Significance brackets show Bonferroni-corrected Wilcoxon signed-rank tests (pooled across models).}
+\caption{Censored mean iterations by attack mode (4,500 runs; failed runs assigned their budget ceiling: 10K for SimBA and Square Attack, 5K for Bandits). Error bars show 95\% $t$-based CI. Significance brackets show Bonferroni-corrected Wilcoxon signed-rank tests (pooled across models), using pairs where both modes succeeded.}
 \label{fig:headline-bars}
 \end{figure}
 
