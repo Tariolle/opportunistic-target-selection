@@ -6,7 +6,7 @@
 **Abstract:** Black-box adversarial attacks that minimize only the ground-truth confidence suffer from class drift: perturbations wander through the feature space without committing to a specific adversarial class, wasting queries on diffuse, undirected progress. We introduce Opportunistic Target Selection (OTS), a lightweight wrapper that switches an untargeted attack to a targeted objective early in its trajectory, locking onto whichever non-true class currently leads. OTS requires no architectural modification to the underlying attack, no gradient access, and no a priori target-class knowledge.
 
 <div align="center">
-  <strong>[ <a href="https://arxiv.org/abs/2605.25663">Paper</a> | <a href="poster/poster_beamer.pdf">Poster</a> ]</strong><br>
+  <strong>[ <a href="https://arxiv.org/abs/2605.25663">arXiv</a> | <a href="https://tariolle.com/ots/">Website</a> | <a href="poster/poster_beamer.pdf">Poster</a> ]</strong><br>
   <strong>Accepted as a poster at <a href="https://caprfiap2026.sciencesconf.org/page/program_cap">CAp 2026</a></strong><br>
 </div>
 
