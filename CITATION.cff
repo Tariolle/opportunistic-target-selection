@@ -5,6 +5,7 @@ title: "Opportunistic Target Selection: Early Directional Commitment for Query-E
 authors:
   - family-names: Tariolle
     given-names: Florent
+    orcid: "https://orcid.org/0009-0007-4877-3845"
   - family-names: Yger
     given-names: Florian
 repository-code: "https://github.com/Tariolle/opportunistic-target-selection"
@@ -18,6 +19,7 @@ preferred-citation:
   authors:
     - family-names: Tariolle
       given-names: Florent
+      orcid: "https://orcid.org/0009-0007-4877-3845"
     - family-names: Yger
       given-names: Florian
   doi: "10.48550/arXiv.2605.25663"
